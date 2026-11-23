@@ -1,0 +1,49 @@
+# === Lingkungan Virtual (Virtual Environments) ===
+.venv/
+venv/
+env/
+ENV/
+bin/
+lib/
+include/
+pip-selfcheck.json
+
+# === Cache dan Kompilasi Python ===
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+cache/
+
+# === File Konfigurasi & Variabel Lingkungan (SANGAT PENTING) ===
+.env
+.flaskenv
+*.secret
+instance/
+config.py
+!config.example.py
+
+# === Database (Lokal) ===
+*.db
+*.sqlite
+*.sqlite3
+
+# === Log & File Sementara ===
+*.log
+logs/
+*.swp
+*.bak
+.DS_Store
+Thumbs.db
+
+# === File IDE / Code Editor ===
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

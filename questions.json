@@ -1,0 +1,102 @@
+[
+  {
+    "q": "Hasil dari 45 + 38 adalah",
+    "a": [
+      "73",
+      "83",
+      "85",
+      "93"
+    ],
+    "correct": 1
+  },
+  {
+    "q": "Gunung tertinggi di Pulau Jawa adalah",
+    "a": [
+      "Gunung Merapi",
+      "Gunung Bromo",
+      "Gunung Semeru",
+      "Gunung Slamet"
+    ],
+    "correct": 2
+  },
+  {
+    "q": "Hasil dari 96 : 12 adalah",
+    "a": [
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "correct": 2
+  },
+  {
+    "q": "Planet terbesar dalam tata surya kita adalah",
+    "a": [
+      "Saturnus",
+      "Jupiter",
+      "Uranus",
+      "Neptunus"
+    ],
+    "correct": 1
+  },
+  {
+    "q": "Hasil dari 15 x 6 adalah",
+    "a": [
+      "80",
+      "85",
+      "90",
+      "95"
+    ],
+    "correct": 2
+  },
+  {
+    "q": "Senjata tradisional khas dari daerah Jawa Barat adalah",
+    "a": [
+      "Rencong",
+      "Kujang",
+      "Keris",
+      "Mandau"
+    ],
+    "correct": 1
+  },
+  {
+    "q": "Jika sebuah persegi memiliki panjang sisi 14 cm, maka keliling persegi tersebut adalah",
+    "a": [
+      "48 cm",
+      "52 cm",
+      "56 cm",
+      "64 cm"
+    ],
+    "correct": 2
+  },
+  {
+    "q": "Penemu bola lampu pijar yang terkenal adalah",
+    "a": [
+      "Alexander Graham Bell",
+      "Thomas Alva Edison",
+      "Albert Einstein",
+      "Nikola Tesla"
+    ],
+    "correct": 1
+  },
+  {
+    "q": "Hasil dari 84 - 39 adalah",
+    "a": [
+      "45",
+      "47",
+      "55",
+      "57"
+    ],
+    "correct": 0
+  },
+  {
+    "q": "Zat yang memberikan warna hijau pada daun tumbuhan dinamakan",
+    "a": [
+      "Karoten",
+      "Klorofil",
+      "Melanin",
+      "Hemoglobin"
+    ],
+    "correct": 1
+  }
+]
