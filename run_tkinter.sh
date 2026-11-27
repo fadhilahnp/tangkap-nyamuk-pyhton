@@ -10,5 +10,5 @@ else
 fi
 
 echo "🚀 Menjalankan Tangkap Nyamuk (Tkinter Edition)..."
-$PYTHON_BIN app_tkinter.py
+$PYTHON_BIN app.py
 
