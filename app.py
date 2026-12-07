@@ -10,16 +10,22 @@ import sys
 import time
 import math
 import json
+import types
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from typing import Optional, List, Dict, Any
 
-# Mencegah crash jika sounddevice/PortAudio tidak siap di Linux
+# Pastikan sys.stdout / sys.stderr aman saat dijalankan dalam mode windowed (--noconsole) PyInstaller
+if sys.stdout is None:
+    sys.stdout = open(os.devnull, 'w', encoding='utf-8')
+if sys.stderr is None:
+    sys.stderr = open(os.devnull, 'w', encoding='utf-8')
+
+# Mencegah crash jika sounddevice/PortAudio tidak siap
 try:
     import sounddevice
 except Exception:
-    import unittest.mock as mock
-    sys.modules['sounddevice'] = mock.MagicMock()
+    sys.modules['sounddevice'] = types.ModuleType('sounddevice')
 
 import cv2
 import numpy as np
@@ -38,7 +44,8 @@ from game_engine import (
     CameraThread,
     HandProcessor,
     FeedbackPopup,
-    DEFAULT_QUESTIONS
+    DEFAULT_QUESTIONS,
+    get_app_dir
 )
 
 
@@ -116,7 +123,8 @@ class TangkapNyamukApp(tk.Tk):
         except Exception as e:
             messagebox.showerror(
                 "Error Inisialisasi Model",
-                f"Gagal memuat model hand_landmarker.task:\n\n{e}\n\nPastikan file hand_landmarker.task ada di folder aplikasi."
+                f"Gagal memuat model hand_landmarker.task:\n\n{e}\n\n"
+                "Pastikan file hand_landmarker.task tersedia di dalam bundle atau di folder aplikasi."
             )
             sys.exit(1)
 
@@ -1517,8 +1525,8 @@ class TangkapNyamukApp(tk.Tk):
 # MAIN ENTRY POINT
 # ==============================================================================
 if __name__ == '__main__':
-    # Pastikan direktori kerja adalah folder skrip
-    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    # Pastikan direktori kerja mengarah ke folder aplikasi (bukan temp _MEIPASS saat frozen)
+    os.chdir(get_app_dir())
 
     app = TangkapNyamukApp()
     app.mainloop()

@@ -1,3 +1,7 @@
+# === PyInstaller Build ===
+build/
+dist/
+
 # === Lingkungan Virtual (Virtual Environments) ===
 .venv/
 venv/

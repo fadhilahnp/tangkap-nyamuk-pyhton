@@ -30,12 +30,25 @@ Pada versi Web (Flask), terdapat beberapa faktor yang menyebabkan respon gestur 
 
 ### Melalui Python Virtual Environment:
 ```bash
-./venv/bin/python app_tkinter.py
+./venv/bin/python app.py
 ```
 atau (jika venv aktif):
 ```bash
-python app_tkinter.py
+python app.py
 ```
+
+---
+
+## 📦 Membuat Executable Mandiri (1 File dengan PyInstaller)
+
+Aplikasi ini sudah dilengkapi konfigurasi [`app.spec`](app.spec) agar model (`hand_landmarker.task`), library native MediaPipe/OpenCV, dan soal awal (`questions.json`) ikut ter-bundle ke dalam **1 file executable mandiri**:
+
+```bash
+pip install pyinstaller
+pyinstaller --clean --noconfirm app.spec
+```
+
+Hasil executable tunggal (`dist/app.exe` di Windows atau `dist/app` di Linux) dapat langsung dijalankan di mana saja tanpa memerlukan file tambahan di sebelahnya.
 
 ---
 

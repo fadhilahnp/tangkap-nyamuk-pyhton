@@ -16,8 +16,8 @@ from typing import List, Dict, Optional, Tuple, Any
 try:
     import sounddevice
 except Exception:
-    import unittest.mock as mock
-    sys.modules['sounddevice'] = mock.MagicMock()
+    import types
+    sys.modules['sounddevice'] = types.ModuleType('sounddevice')
 
 import cv2
 import numpy as np
@@ -27,8 +27,46 @@ import mediapipe as mp
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 
-QUESTIONS_FILE = 'questions.json'
-MODEL_PATH = 'hand_landmarker.task'
+QUESTIONS_FILENAME = 'questions.json'
+MODEL_FILENAME = 'hand_landmarker.task'
+
+
+def get_bundle_dir() -> str:
+    """Mengembalikan direktori tempat aset ter-bundle berada (sys._MEIPASS saat frozen, atau folder skrip)."""
+    if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
+        return sys._MEIPASS
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def get_app_dir() -> str:
+    """Mengembalikan direktori aplikasi (lokasi executable saat frozen, atau folder skrip)."""
+    if getattr(sys, 'frozen', False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def get_user_data_dir() -> str:
+    """Mengembalikan direktori data pengguna yang selalu dapat ditulis (fallback jika folder exe read-only)."""
+    if os.name == 'nt':
+        base = os.environ.get('LOCALAPPDATA') or os.path.expanduser('~')
+        return os.path.join(base, 'TangkapNyamuk')
+    return os.path.join(os.path.expanduser('~'), '.tangkap_nyamuk')
+
+
+def get_resource_path(relative_path: str) -> str:
+    """
+    Mencari file aset secara otomatis:
+    1. Di sebelah executable / folder aplikasi (override eksternal opsional)
+    2. Di dalam bundle PyInstaller (sys._MEIPASS)
+    """
+    app_candidate = os.path.join(get_app_dir(), relative_path)
+    if os.path.exists(app_candidate):
+        return app_candidate
+    return os.path.join(get_bundle_dir(), relative_path)
+
+
+QUESTIONS_FILE = get_resource_path(QUESTIONS_FILENAME)
+MODEL_PATH = get_resource_path(MODEL_FILENAME)
 
 DEFAULT_QUESTIONS = [
     {"q": "Berapa hasil dari 7 + 5?", "a": ["10", "11", "12", "13"], "correct": 2},
@@ -49,31 +87,50 @@ class QuestionManager:
     """Mengelola pemuatan, penyimpanan, import, dan export soal."""
 
     @staticmethod
-    def load_questions() -> List[Dict[str, Any]]:
-        if not os.path.exists(QUESTIONS_FILE):
-            QuestionManager.save_questions(DEFAULT_QUESTIONS)
-            return list(DEFAULT_QUESTIONS)
+    def _read_questions_file(path: str) -> Optional[List[Dict[str, Any]]]:
+        if not os.path.exists(path):
+            return None
         try:
-            with open(QUESTIONS_FILE, 'r', encoding='utf-8') as f:
+            with open(path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
-                if isinstance(data, list) and len(data) > 0:
+                if isinstance(data, list):
                     return data
-                elif isinstance(data, dict) and "questions" in data:
+                if isinstance(data, dict) and isinstance(data.get("questions"), list):
                     return data["questions"]
-                return list(DEFAULT_QUESTIONS)
         except Exception as e:
-            print(f"Error loading questions: {e}")
-            return list(DEFAULT_QUESTIONS)
+            print(f"Error loading questions from {path}: {e}")
+        return None
+
+    @staticmethod
+    def load_questions() -> List[Dict[str, Any]]:
+        candidates = [
+            os.path.join(get_app_dir(), QUESTIONS_FILENAME),
+            os.path.join(get_user_data_dir(), QUESTIONS_FILENAME),
+            os.path.join(get_bundle_dir(), QUESTIONS_FILENAME),
+        ]
+        for path in candidates:
+            loaded = QuestionManager._read_questions_file(path)
+            if loaded is not None:
+                return loaded
+        return list(DEFAULT_QUESTIONS)
 
     @staticmethod
     def save_questions(data: List[Dict[str, Any]]) -> bool:
-        try:
-            with open(QUESTIONS_FILE, 'w', encoding='utf-8') as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-            return True
-        except Exception as e:
-            print(f"Error saving questions: {e}")
-            return False
+        targets = [
+            os.path.join(get_app_dir(), QUESTIONS_FILENAME),
+            os.path.join(get_user_data_dir(), QUESTIONS_FILENAME),
+        ]
+        for path in targets:
+            try:
+                parent = os.path.dirname(path)
+                if parent:
+                    os.makedirs(parent, exist_ok=True)
+                with open(path, 'w', encoding='utf-8') as f:
+                    json.dump(data, f, ensure_ascii=False, indent=2)
+                return True
+            except Exception as e:
+                print(f"Error saving questions to {path}: {e}")
+        return False
 
     @staticmethod
     def validate_questions_data(data: Any) -> Tuple[List[Dict[str, Any]], List[str]]:
@@ -469,11 +526,22 @@ class HandProcessor:
     """
     Mendeteksi posisi tangan, memisahkan pemain kiri/kanan, dan mendeteksi kepalan (fist).
     """
-    def __init__(self, model_path: str = MODEL_PATH):
-        if not os.path.exists(model_path):
-            raise FileNotFoundError(f"File model '{model_path}' tidak ditemukan!")
+    def __init__(self, model_path: Optional[str] = None):
+        resolved_path = (
+            model_path if (model_path and os.path.exists(model_path))
+            else get_resource_path(MODEL_FILENAME)
+        )
+        if not os.path.exists(resolved_path):
+            raise FileNotFoundError(f"File model '{resolved_path}' tidak ditemukan!")
 
-        base_options = python.BaseOptions(model_asset_path=model_path)
+        # Muat model ke buffer memori agar aman terhadap path Unicode/spasi (terutama di Windows _MEIPASS)
+        try:
+            with open(resolved_path, 'rb') as f:
+                model_bytes = f.read()
+            base_options = python.BaseOptions(model_asset_buffer=model_bytes)
+        except Exception:
+            base_options = python.BaseOptions(model_asset_path=resolved_path)
+
         options = vision.HandLandmarkerOptions(
             base_options=base_options,
             running_mode=vision.RunningMode.IMAGE,
